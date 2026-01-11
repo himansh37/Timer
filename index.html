@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Countdown Timer</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* General Body and Layout Styles */
+      body {
+        font-family: "Inter", sans-serif;
+        width: 320px;
+        height: 540px;
+        overflow: hidden;
+        background-color: #111827;
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+        margin: 0;
+      }
+
+      .timer-container {
+        background-color: #1f2937;
+        padding: 1.5rem;
+        border-radius: 1.5rem;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        width: 100%;
+        max-width: 16rem;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      /* --- HEADER STYLES (UPDATED) --- */
+      .header-row {
+        position: relative; /* Allows absolute positioning inside */
+        display: flex;
+        align-items: center;
+        justify-content: center; /* Keeps title centered */
+        width: 100%;
+        margin-bottom: 1rem;
+        height: 32px; /* Fixed height for alignment */
+      }
+
+      h1 {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: #22d3ee;
+        margin: 0;
+      }
+
+      /* Edit/Tick Button positioned at Top Right */
+      .edit-btn {
+        position: absolute;
+        right: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: #6b7280;
+        padding: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+      }
+
+      .edit-btn:hover {
+        color: #22d3ee;
+        background-color: rgba(34, 211, 238, 0.1);
+        border-radius: 6px;
+      }
+
+      /* --- PRESETS SECTION --- */
+      .presets-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+        width: 100%;
+        margin-bottom: 1.5rem;
+      }
+
+      .preset-card {
+        background-color: #374151;
+        border-radius: 12px;
+        padding: 0.75rem 0.5rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid transparent;
+        min-height: 50px;
+      }
+
+      .preset-card:hover {
+        background-color: #4b5563;
+        transform: translateY(-2px);
+        border-color: #22d3ee;
+      }
+
+      .preset-name {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #e5e7eb;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 100%;
+      }
+
+      .preset-time {
+        font-size: 0.75rem;
+        color: #9ca3af;
+        margin-top: 2px;
+      }
+
+      /* Edit Mode Styles */
+      .preset-edit-container {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        width: 100%;
+      }
+      .preset-input {
+        width: 90%;
+        background: #111827;
+        border: 1px solid #4b5563;
+        color: white;
+        border-radius: 4px;
+        padding: 4px;
+        font-size: 0.8rem;
+        text-align: center;
+        align-self: center;
+      }
+
+      /* --- Timer Styles --- */
+      .timer-display-area {
+        position: relative;
+        width: 12rem;
+        height: 12rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .timer-display-area svg {
+        width: 100%;
+        height: 100%;
+      }
+
+      .progress-ring__background {
+        color: #374151;
+      }
+
+      .progress-ring__circle {
+        color: #22d3ee;
+        transition: stroke-dashoffset 0.2s linear;
+        transform: rotate(-90deg);
+        transform-origin: 50% 50%;
+      }
+
+      .countdown-text,
+      .input-area {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+      }
+
+      .countdown-text {
+        font-size: 1.9rem;
+        color: #67e8f9;
+        letter-spacing: 0.05em;
+      }
+
+      .input-area {
+        color: #6b7280;
+        gap: 0.5rem;
+      }
+
+      .input-area input {
+        width: 2rem;
+        height: 2rem;
+        background-color: #374151;
+        text-align: center;
+        color: #67e8f9;
+        border: none;
+        border-radius: 50%;
+        font-size: 1rem;
+        font-weight: 550;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .input-area input:focus {
+        outline: none;
+        box-shadow: 0 0 0 2px #22d3ee;
+      }
+      input[type="number"]::-webkit-inner-spin-button,
+      input[type="number"]::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+      }
+      input[type="number"] {
+        -moz-appearance: textfield;
+      }
+
+      .controls {
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        width: 100%;
+      }
+
+      .btn {
+        flex: 1;
+        color: #ffffff;
+        font-weight: 700;
+        padding: 0.75rem 1rem;
+        border: none;
+        border-radius: 9999px;
+        transition: all 0.3s ease-in-out;
+        transform-origin: center;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1),
+          0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        cursor: pointer;
+      }
+      .btn:hover {
+        transform: scale(1.05);
+      }
+
+      .btn-start {
+        background-color: #22c55e;
+      }
+      .btn-start:hover {
+        background-color: #16a34a;
+      }
+
+      .btn-reset {
+        background-color: #4b5563;
+      }
+      .btn-reset:hover {
+        background-color: #374151;
+      }
+
+      .hidden {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="timer-container">
+      <div class="header-row">
+        <h1>Countdown</h1>
+        <button id="toggleEditBtn" class="edit-btn" title="Edit Presets">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 20h9"></path>
+            <path
+              d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"
+            ></path>
+          </svg>
+        </button>
+      </div>
+
+      <div id="presets-grid" class="presets-grid"></div>
+
+      <div id="timer-display-area" class="timer-display-area">
+        <svg viewBox="0 0 100 100">
+          <circle
+            class="progress-ring__background"
+            stroke-width="8"
+            stroke="currentColor"
+            fill="transparent"
+            r="45"
+            cx="50"
+            cy="50"
+          />
+          <circle
+            id="progress-ring"
+            class="progress-ring__circle"
+            stroke-width="8"
+            stroke-linecap="round"
+            stroke="currentColor"
+            fill="transparent"
+            r="45"
+            cx="50"
+            cy="50"
+          />
+        </svg>
+
+        <div id="countdown-text" class="countdown-text hidden">00:00:00</div>
+
+        <div id="input-area" class="input-area">
+          <input
+            id="hours"
+            type="number"
+            min="0"
+            max="99"
+            value="1"
+            placeholder="HH"
+          />
+          <span>:</span>
+          <input
+            id="minutes"
+            type="number"
+            min="0"
+            max="59"
+            value="0"
+            placeholder="MM"
+          />
+          <span>:</span>
+          <input
+            id="seconds"
+            type="number"
+            min="0"
+            max="59"
+            value="0"
+            placeholder="SS"
+          />
+        </div>
+      </div>
+
+      <div class="controls">
+        <button id="startBtn" class="btn btn-start">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          </svg>
+          <span id="startBtnText">Start</span>
+        </button>
+        <button id="resetBtn" class="btn btn-reset">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <polyline points="1 20 1 14 7 14"></polyline>
+            <path
+              d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"
+            ></path>
+          </svg>
+          <span>Reset</span>
+        </button>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
